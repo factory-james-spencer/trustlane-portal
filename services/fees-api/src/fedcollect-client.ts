@@ -38,7 +38,8 @@ export function buildPaymentRequest(applicationId: string, quote: FeeQuote): Pay
   return {
     agencyCode: FEDCOLLECT_AGENCY_CODE,
     referenceId: `${applicationId}-${quote.feeType}`,
-    amount: String(quote.total),
+    // FedCollect rejects amounts with more than two decimal places.
+    amount: String(Number(quote.total.toFixed(2))),
     currency: 'USD',
     description: `${FEE_SCHEDULE.programs[quote.program].label} ${quote.feeType}`,
   };
