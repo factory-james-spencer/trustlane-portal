@@ -18,3 +18,17 @@ test('submits one payment and returns the confirmation', async () => {
   assert.equal(result.confirmationId, 'FC-20931');
   assert.equal(result.status, 'settled');
 });
+
+test('checks out an expedited renewal with an amount accepted by FedCollect', async () => {
+  const result = await checkout(
+    { applicationId: 'APP-100512', program: 'land', feeType: 'renewal', surcharges: ['expedite'] },
+    async (payment) => {
+      assert.match(payment.amount, /^\d+(\.\d{1,2})?$/);
+      assert.equal(payment.amount, '138');
+      return { confirmationId: 'FC-20932', status: 'settled' };
+    },
+  );
+
+  assert.equal(result.amount, '138');
+  assert.equal(result.status, 'settled');
+});
